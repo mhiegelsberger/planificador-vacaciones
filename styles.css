@@ -1,0 +1,379 @@
+/* Vacaciones Logística - Estilos */
+:root {
+  --color-jefes: #dc2626;
+  --color-editorial: #0070c0;
+  --color-librerias-fill: #92d050;
+  --bg-surface: #f8fafc;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-surface);
+  color: #0f172a;
+}
+
+.table-scroll::-webkit-scrollbar {
+  height: 9px;
+  width: 9px;
+}
+.table-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 6px;
+}
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 6px;
+}
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.sticky-col-left {
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  background-color: #ffffff;
+}
+.sticky-col-left-hdr {
+  position: sticky;
+  left: 0;
+  z-index: 30;
+}
+
+/* Gantt */
+.gantt-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.gantt-cell {
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  height: 26px;
+  padding: 0;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 10px;
+  transition: filter 0.12s ease;
+}
+.gantt-cell.weekend {
+  background-color: #f1f5f9;
+}
+.gantt-cell.month-start {
+  border-left: 2px solid #64748b;
+}
+.gantt-cell.vac-jefes {
+  background-color: #ef4444 !important;
+}
+.gantt-cell.vac-editorial {
+  background-color: #0070c0 !important;
+}
+.gantt-cell.vac-librerias {
+  background-color: #92d050 !important;
+}
+.gantt-cell.holiday-cell {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(15, 23, 42, 0.28),
+    rgba(15, 23, 42, 0.28) 2px,
+    rgba(255, 255, 255, 0.15) 2px,
+    rgba(255, 255, 255, 0.15) 5px
+  );
+  background-color: #e2e8f0;
+}
+.gantt-cell.clickable-day:hover {
+  filter: brightness(0.9);
+  cursor: pointer;
+}
+.gantt-hdr-day {
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  font-size: 10px;
+  text-align: center;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #cbd5e1;
+  padding: 2px 0;
+}
+.gantt-hdr-day.month-start {
+  border-left: 2px solid #64748b;
+}
+.gantt-hdr-day.weekend {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+.gantt-hdr-day.holiday-hdr {
+  background-color: #fef3c7;
+  color: #92400e;
+  font-weight: 700;
+}
+.gantt-hdr-day.today-col {
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 700;
+}
+.gantt-cell.today-col {
+  box-shadow: inset 2px 0 0 #2563eb, inset -2px 0 0 #2563eb;
+}
+
+.tab-btn {
+  position: relative;
+  transition: color 0.15s, background-color 0.15s;
+}
+.tab-btn.active {
+  color: #0f172a;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+/* Impresión A4 horizontal con márgenes estrechos */
+#print-root {
+  display: none;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 6mm;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .no-print,
+  #app-shell,
+  #auth-screen,
+  #db-modal,
+  #import-modal,
+  #employee-modal,
+  #holiday-modal,
+  #confirm-modal,
+  #toast {
+    display: none !important;
+  }
+  #print-root {
+    display: block !important;
+    width: 100%;
+    color: #0f172a;
+  }
+  .print-page {
+    page-break-after: always;
+    break-after: page;
+    width: 100%;
+  }
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .print-title {
+    font-size: 11pt;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .print-subtitle {
+    font-size: 7.5pt;
+    color: #475569;
+    margin: 1px 0 0 0;
+  }
+  .print-meta {
+    font-size: 7pt;
+    color: #475569;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .print-legend {
+    display: flex;
+    gap: 10px;
+    font-size: 7pt;
+    color: #334155;
+    margin-bottom: 5px;
+    align-items: center;
+  }
+  .print-swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 3px;
+    vertical-align: middle;
+    border: 0.5px solid rgba(15, 23, 42, 0.2);
+  }
+
+  /* Tabla Consolidado en 1 hoja A4 horizontal (márgenes estrechos) */
+  .print-consolidado-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 6pt;
+    line-height: 1.15;
+  }
+  .print-consolidado-table thead {
+    display: table-header-group;
+  }
+  .print-consolidado-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-consolidado-table th,
+  .print-consolidado-table td {
+    border: 0.5px solid #cbd5e1;
+    padding: 2px 1.5px;
+    text-align: center;
+    vertical-align: middle;
+    word-wrap: break-word;
+    overflow: hidden;
+  }
+  .print-consolidado-table th {
+    background: #f1f5f9 !important;
+    font-weight: 700;
+    color: #334155;
+    font-size: 5.5pt;
+    text-transform: uppercase;
+  }
+  .print-consolidado-table td.date-cell {
+    white-space: nowrap;
+    font-size: 5.5pt;
+    letter-spacing: -0.15px;
+    padding: 2px 0.5px;
+    overflow: visible;
+  }
+  .print-consolidado-table td.emp-name {
+    text-align: left;
+    font-weight: 600;
+    padding-left: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .print-consolidado-table td.text-left-cell {
+    text-align: left;
+    padding-left: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .print-consolidado-table td.grp-jefes { border-left: 3px solid #ef4444; }
+  .print-consolidado-table td.grp-editorial { border-left: 3px solid #0070c0; }
+  .print-consolidado-table td.grp-librerias { border-left: 3px solid #92d050; }
+  .print-consolidado-table .bold-col { font-weight: 700; background: #f8fafc !important; }
+  .print-consolidado-table .asig-col { font-weight: 700; color: #1d4ed8; background: #eff6ff !important; }
+  .print-consolidado-table .saldo-neg { font-weight: 700; color: #b91c1c; background: #fee2e2 !important; }
+  .print-consolidado-table .saldo-ok { font-weight: 700; color: #047857; background: #d1fae5 !important; }
+  .print-consolidado-table .saldo-pend { font-weight: 700; color: #92400e; background: #fef3c7 !important; }
+
+  /* Diagramas Gantt multi-hoja A4 horizontal SIN achicar */
+  .print-gantt-table {
+    border-collapse: collapse;
+    border-spacing: 0;
+    width: auto;
+    margin-top: 2px;
+  }
+  .print-gantt-table th,
+  .print-gantt-table td {
+    border: 0.6px solid #cbd5e1;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .print-gantt-table .pg-emp-col {
+    width: 195px;
+    min-width: 195px;
+    max-width: 195px;
+    text-align: left;
+    padding: 2px 5px;
+    font-size: 7.2pt;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .print-gantt-table .pg-day-col {
+    width: 24px;
+    min-width: 24px;
+    max-width: 24px;
+    height: 21px;
+    font-size: 7pt;
+  }
+  .print-gantt-table .pg-hdr-month {
+    background: #e2e8f0 !important;
+    font-size: 8pt;
+    font-weight: 700;
+    padding: 3px 0;
+  }
+  .print-gantt-table .pg-hdr-day {
+    background: #f8fafc !important;
+    font-size: 6.5pt;
+    font-weight: 600;
+    height: 15px;
+  }
+  .print-gantt-table .pg-grp-row td {
+    font-size: 6.8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    height: 16px;
+  }
+  .print-gantt-table .pg-weekend { background-color: #e2e8f0 !important; color: #475569; }
+  .print-gantt-table .pg-holiday-hdr { background-color: #fef3c7 !important; color: #92400e; font-weight: 700; }
+  .print-gantt-table .pg-vac-jefes { background-color: #ef4444 !important; }
+  .print-gantt-table .pg-vac-editorial { background-color: #0070c0 !important; }
+  .print-gantt-table .pg-vac-librerias { background-color: #92d050 !important; }
+  .print-gantt-table .pg-holiday-cell {
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgba(15, 23, 42, 0.35),
+      rgba(15, 23, 42, 0.35) 2px,
+      rgba(255, 255, 255, 0.2) 2px,
+      rgba(255, 255, 255, 0.2) 5px
+    ) !important;
+    background-color: #e2e8f0 !important;
+  }
+
+  .print-hol-box {
+    margin-top: 10px;
+    max-width: 480px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-hol-title {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 3px 0;
+  }
+  .print-hol-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7pt;
+  }
+  .print-hol-table th,
+  .print-hol-table td {
+    border: 0.6px solid #cbd5e1;
+    padding: 2.5px 6px;
+    text-align: left;
+  }
+  .print-hol-table th {
+    background: #fef3c7 !important;
+    color: #78350f;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 6.3pt;
+  }
+}

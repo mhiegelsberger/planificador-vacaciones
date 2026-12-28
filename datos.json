@@ -1,0 +1,12 @@
+{
+  "updatedAt": "",
+  "plannerConfig": {
+    "mode": "year",
+    "year": 2027,
+    "includePrevDec": true,
+    "customStart": "2026-12-22",
+    "customEnd": "2027-12-31"
+  },
+  "employees": [],
+  "holidays": []
+}
