@@ -519,6 +519,12 @@ function renderKPIs() {
 function renderTabs() {
   document.querySelectorAll('.tab-btn').forEach(btn => { const a = btn.dataset.tab === activeTab; btn.classList.toggle('active', a); btn.classList.toggle('text-slate-600', !a); });
   ['consolidado', 'sem1', 'sem2', 'feriados'].forEach(t => document.getElementById(`panel-${t}`).classList.toggle('hidden', activeTab !== t));
+  const printBtn = document.getElementById('btn-print');
+  if (printBtn) {
+    printBtn.textContent = (activeTab === 'sem1' || activeTab === 'sem2')
+      ? 'Imprimir A4 (varias hojas)'
+      : 'Imprimir A4';
+  }
 }
 
 function renderConsolidado() {
@@ -628,7 +634,6 @@ function renderGantt(containerId, startISO, endISO) {
   if (!bodyRows) bodyRows = `<tr><td colspan="${dates.length + 1}" class="py-8 text-center text-slate-500 text-sm">Todavía no hay empleados cargados. Importá una planilla para ver el diagrama.</td></tr>`;
   else {
     bodyRows += `<tr><td class="sticky-col-left px-3 py-1.5 text-[11px] font-bold text-slate-700 bg-slate-100 border-t-2 border-slate-300 border-r border-slate-300">Ausentes por día</td>${dates.map((d, i) => { const c = dailyCounts[i]; return `<td class="gantt-cell ${(i>0&&d.getDate()===1)?'month-start':''} ${c>=3?'bg-red-100 text-red-700 font-bold':c===2?'bg-amber-50 text-amber-800 font-semibold':c===1?'bg-blue-50 text-blue-700 font-semibold':'bg-slate-50 text-slate-300'}">${c>0?c:''}</td>`; }).join('')}</tr>`;
-    bodyRows += `<tr><td class="sticky-col-left px-3 py-1.5 text-[11px] font-semibold text-amber-900 bg-amber-50 border-r border-b border-slate-300">FERIADOS</td>${dates.map((d, i) => { const iso = toISODate(d); return `<td class="gantt-cell ${(i>0&&d.getDate()===1)?'month-start':''} ${holidayMap.has(iso)?'holiday-cell':''}" title="${holidayMap.has(iso)?escapeHtml(holidayMap.get(iso)):''}"></td>`; }).join('')}</tr>`;
   }
   container.innerHTML = `<table class="gantt-table w-max"><thead><tr><th rowspan="3" class="sticky-col-left-hdr px-3 py-2 text-left text-xs font-bold text-slate-700 bg-slate-100 border-b border-r border-slate-300 min-w-[230px]">Empleado / Mes</th>${monthHeaderRow}</tr><tr>${dowHeaderRow}</tr><tr>${numHeaderRow}</tr></thead><tbody>${bodyRows}</tbody></table>`;
   container.querySelectorAll('[data-action="edit-emp"]').forEach(el => el.addEventListener('click', () => openEmployeeModal(Number(el.dataset.id))));
@@ -1503,12 +1508,6 @@ function buildGanttMultiPagePrintHTML(startISO, endISO, sectionLabel) {
     }).join('');
     bodyRows += `<tr><td class="pg-emp-col" style="background:#f1f5f9 !important;font-weight:700;">Ausentes por día</td>${absRow}</tr>`;
 
-    const holRow = cdates.map(d => {
-      const iso = toISODate(d);
-      return `<td class="pg-day-col ${holidayMap.has(iso) ? 'pg-holiday-cell' : ''}"></td>`;
-    }).join('');
-    bodyRows += `<tr><td class="pg-emp-col" style="background:#fef3c7 !important;color:#78350f;font-weight:700;">FERIADOS</td>${holRow}</tr>`;
-
     return `<div class="print-page">
       <div class="print-header">
         <div>
@@ -1536,6 +1535,32 @@ function buildGanttMultiPagePrintHTML(startISO, endISO, sectionLabel) {
   }).join('');
 }
 
+function buildFeriadosPrintHTML() {
+  const bounds = getPlannerBounds();
+  const nowStr = new Date().toLocaleDateString('es-AR');
+  const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const sorted = [...state.holidays].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const rows = sorted.length
+    ? sorted.map(h => {
+        const d = parseISODate(h.fecha);
+        return `<tr><td style="white-space:nowrap;font-weight:600;padding:4px 8px;">${formatDateAR(h.fecha)}</td><td style="white-space:nowrap;padding:4px 8px;">${d ? dayNames[d.getDay()] : '—'}</td><td style="padding:4px 8px;">${escapeHtml(h.motivo)}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="3" style="padding:8px;color:#64748b;text-align:center;">Sin feriados cargados para este ciclo.</td></tr>';
+  return `<div class="print-page">
+    <div class="print-header">
+      <div>
+        <h2 class="print-title">Planificador de Vacaciones — Feriados (${escapeHtml(bounds.cycleLabel)})</h2>
+        <p class="print-subtitle">Total: <strong>${sorted.length}</strong> feriado(s) cargado(s)</p>
+      </div>
+      <div class="print-meta">Impreso: ${nowStr} · A4 Horizontal</div>
+    </div>
+    <table class="print-hol-table" style="width:100%;font-size:9pt;">
+      <thead><tr><th style="text-align:left;padding:5px 8px;">Fecha</th><th style="text-align:left;padding:5px 8px;">Día</th><th style="text-align:left;padding:5px 8px;">Motivo</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
 function preparePrintForTab(tab) {
   const root = document.getElementById('print-root');
   if (!root) return;
@@ -1544,6 +1569,8 @@ function preparePrintForTab(tab) {
     root.innerHTML = buildGanttMultiPagePrintHTML(bounds.sem1Start, bounds.sem1End, 'Diagrama 1er Semestre');
   } else if (tab === 'sem2') {
     root.innerHTML = buildGanttMultiPagePrintHTML(bounds.sem2Start, bounds.sem2End, 'Diagrama 2do Semestre');
+  } else if (tab === 'feriados') {
+    root.innerHTML = buildFeriadosPrintHTML();
   } else {
     root.innerHTML = buildConsolidadoPrintHTML();
   }
@@ -1632,8 +1659,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-fetch-holidays-web').addEventListener('click', fetchHolidaysFromWeb);
   document.getElementById('btn-add-hol').addEventListener('click', () => openHolidayModal(null));
   document.getElementById('btn-print').addEventListener('click', () => triggerPrint(activeTab));
-  document.getElementById('btn-print-sem1').addEventListener('click', () => triggerPrint('sem1'));
-  document.getElementById('btn-print-sem2').addEventListener('click', () => triggerPrint('sem2'));
+  const optionsBtn = document.getElementById('btn-options-menu');
+  const optionsPanel = document.getElementById('options-menu-panel');
+  if (optionsBtn && optionsPanel) {
+    const closeOptionsMenu = () => {
+      optionsPanel.classList.add('hidden');
+      optionsBtn.setAttribute('aria-expanded', 'false');
+    };
+    optionsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = optionsPanel.classList.contains('hidden');
+      optionsPanel.classList.toggle('hidden', !willOpen);
+      optionsBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    optionsPanel.querySelectorAll('button, label').forEach(el => {
+      el.addEventListener('click', () => closeOptionsMenu());
+    });
+    document.addEventListener('click', (e) => {
+      if (!optionsPanel.classList.contains('hidden') && !optionsPanel.contains(e.target) && !optionsBtn.contains(e.target)) {
+        closeOptionsMenu();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeOptionsMenu();
+    });
+  }
   window.addEventListener('beforeprint', () => preparePrintForTab(activeTab));
   window.addEventListener('afterprint', () => { const r = document.getElementById('print-root'); if (r) r.innerHTML = ''; });
   document.getElementById('btn-export-csv').addEventListener('click', exportCSV);

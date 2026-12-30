@@ -1,4 +1,4 @@
-const CACHE_NAME = 'planificador-vacaciones-v11';
+const CACHE_NAME = 'planificador-vacaciones-v12';
 const CORE_ASSETS = ['./index.html', './styles.css', './db.js', './app.js', './datos.json', './manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
